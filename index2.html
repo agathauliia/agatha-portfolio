@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agatha Aulia Rani — UI/UX Design Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   DESIGN TOKENS
+   ========================================================= */
+:root{
+  --bg:#F6F3ED;
+  --paper:#FFFFFF;
+  --ink:#17171C;
+  --muted:#6E6C72;
+  --line:#E3DED4;
+  --blue:#3D5AFE;
+  --yellow:#FFD84D;
+  --coral:#FF7759;
+  --lilac:#CDBDFF;
+  --mint:#A6E7C9;
+  --sans:'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, sans-serif;
+  --serif:'Instrument Serif', Georgia, serif;
+  --hand:'Caveat', 'Comic Sans MS', cursive;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --s:1; /* slide scale, set by JS */
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;background:#E7E2D8;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+
+/* =========================================================
+   DECK / SLIDE FRAME  (every section = 1280×720 slide)
+   ========================================================= */
+.deck{display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 0 80px}
+.frame{position:relative;flex:none;width:calc(1280px * var(--s));height:calc(720px * var(--s));scroll-snap-align:center}
+.slide{position:absolute;top:0;left:0;width:1280px;height:720px;overflow:hidden;background:var(--bg);
+  transform:scale(var(--s));transform-origin:0 0;border-radius:18px;box-shadow:0 30px 80px -40px rgba(40,30,10,.45)}
+
+/* slide chrome (header injected by JS) */
+.chrome{position:absolute;top:30px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);z-index:5;pointer-events:none}
+.chrome b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:9px;letter-spacing:0;margin-right:10px;vertical-align:middle}
+.chrome .ch-label{display:flex;align-items:center;gap:8px}
+.chrome .ch-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent, var(--blue))}
+
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
+
+/* reveal-on-enter animation */
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
+.js .frame.in .rv{opacity:1;transform:none}
+
+/* draggable stickers */
+.sticker{position:absolute;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1.5px solid var(--ink);
+  font-size:16px;font-weight:700;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);user-select:none;touch-action:none;cursor:grab;
+  transition:box-shadow .2s, scale .2s;z-index:4}
+.sticker:hover{scale:1.04}
+.sticker.dragging{cursor:grabbing;scale:1.08;box-shadow:6px 8px 0 var(--ink);z-index:20}
+.sticker svg{width:16px;height:16px}
+
+/* figma-like cursors */
+.cursor{position:absolute;z-index:6;pointer-events:none;display:flex;align-items:flex-start}
+.cursor svg{width:22px;height:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.cursor span{margin:16px 0 0 -4px;padding:5px 11px;border-radius:4px 12px 12px 12px;background:var(--c);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+
+.hand{font-family:var(--hand);font-weight:700;color:var(--ink)}
+
+/* =========================================================
+   01 · COVER
+   ========================================================= */
+.cover{background-color:var(--bg);background-image:radial-gradient(#D8D1C3 1.3px, transparent 1.3px);background-size:24px 24px}
+.cover-top{position:absolute;top:36px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.logo{display:inline-flex;align-items:center;gap:12px;color:var(--ink)}
+.logo b{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;letter-spacing:0;font-size:14px}
+.cover-main{position:absolute;left:56px;top:150px;width:880px}
+.hello{font-size:24px;font-weight:600;display:flex;align-items:center;gap:10px}
+.wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.6s ease-in-out infinite}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+.cover h1{margin-top:22px;font-size:84px;line-height:1.04;letter-spacing:-.04em;font-weight:700}
+.cover h1 em{font-size:96px;letter-spacing:-.02em;color:var(--blue)}
+.sel{position:relative;display:inline-block;padding:0 6px;margin:26px 0 8px}
+.sel::before{content:"";position:absolute;inset:-2px -4px 0;border:2px solid var(--blue);pointer-events:none}
+.sel i{position:absolute;width:11px;height:11px;background:#fff;border:2px solid var(--blue)}
+.sel i:nth-of-type(1){top:-7px;left:-9px}.sel i:nth-of-type(2){top:-7px;right:-9px}
+.sel i:nth-of-type(3){bottom:-5px;left:-9px}.sel i:nth-of-type(4){bottom:-5px;right:-9px}
+.sel-tag{position:absolute;top:-32px;left:-4px;background:var(--blue);color:#fff;font:600 12px/1 var(--sans);letter-spacing:.02em;padding:6px 9px;border-radius:5px;white-space:nowrap}
+.cover-bottom{position:absolute;left:56px;right:56px;bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;font-size:15px;color:var(--muted)}
+.cover-bottom strong{color:var(--ink);font-weight:700}
+.scroll-hint{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+.scroll-hint span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+.badge-circle{position:absolute;top:110px;right:92px;width:180px;height:180px;border-radius:50%;background:var(--lilac);border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;z-index:4;padding:0}
+.badge-circle svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 22s linear infinite}
+.badge-circle text{font:700 13.5px var(--sans);letter-spacing:2px;fill:var(--ink)}
+.badge-circle .hi{font-family:var(--serif);font-style:italic;font-size:54px;line-height:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.st-award{top:350px;right:130px;background:var(--yellow);rotate:-6deg}
+.st-samsung{top:438px;right:250px;background:var(--blue);color:#fff;rotate:4deg}
+.st-binus{top:520px;right:88px;background:var(--mint);rotate:-3deg}
+.drag-hint{position:absolute;top:596px;right:280px;font-size:24px;rotate:-4deg;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.c-agatha{left:676px;top:392px;--c:var(--coral);animation:drift1 9s ease-in-out infinite}
+.c-you{left:800px;top:250px;--c:var(--blue);animation:drift2 11s ease-in-out infinite}
+@keyframes drift1{0%,100%{translate:0 0}30%{translate:18px 10px}60%{translate:-10px 16px}80%{translate:8px -6px}}
+@keyframes drift2{0%,100%{translate:0 0}30%{translate:-60px 40px}65%{translate:30px 70px}}
+
+/* =========================================================
+   02 · ABOUT
+   ========================================================= */
+.about{display:grid;grid-template-columns:340px 1fr;gap:64px;padding:96px 72px 48px}
+.photo-card{position:relative;width:340px;height:520px;border-radius:30px;background:var(--lilac);overflow:visible}
+.photo-card .ph-inner{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:var(--lilac)}
+.photo-card img{width:100%;height:100%;object-fit:cover}
+.photo-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:
+  radial-gradient(circle at 30% 25%, #E4DAFF 0 30%, transparent 31%),
+  radial-gradient(circle at 75% 80%, #FFE3A3 0 22%, transparent 23%), var(--lilac)}
+.photo-fallback b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:120px;line-height:1}
+.photo-fallback small{display:block;margin-top:8px;font-size:12px;font-weight:600;color:rgba(23,23,28,.6)}
+.photo-pin{position:absolute;left:18px;bottom:18px;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 20px -10px rgba(0,0,0,.3)}
+.photo-pin svg{width:16px;height:16px;color:var(--coral)}
+.thats-me{position:absolute;top:-44px;right:-74px;font-size:30px;rotate:8deg;display:flex;flex-direction:column;align-items:flex-start}
+.thats-me svg{width:58px;height:50px;margin:-4px 0 0 -6px}
+.about-body{padding-top:6px}
+.about h2{margin-top:16px;font-size:46px;line-height:1.1;letter-spacing:-.035em;font-weight:700}
+.about h2 em{font-size:52px;color:var(--blue)}
+.about .lede{margin-top:16px;max-width:740px;font-size:16.5px;line-height:1.6;color:var(--muted)}
+.lede strong{color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:24px}
+.stat{border-top:1.5px solid var(--ink);padding-top:14px}
+.stat b{display:block;font-size:42px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.stat b em{font-weight:400;font-size:46px}
+.stat span{display:block;margin-top:6px;font-size:13.5px;color:var(--muted);line-height:1.4}
+.about-cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:28px;margin-top:24px}
+.col-h{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.item{margin-bottom:10px;font-size:14px;line-height:1.4}
+.item b{display:block;font-weight:700}
+.item span{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.langs{margin-top:0;font-size:13px;color:var(--muted);line-height:1.5}
+
+/* =========================================================
+   03 · SELECTED WORK (index)
+   ========================================================= */
+.index{display:grid;grid-template-columns:360px 1fr;gap:64px;padding:110px 72px 56px}
+.index h2{margin-top:18px;font-size:100px;line-height:.92;letter-spacing:-.05em;font-weight:700}
+.index h2 em{display:block;font-size:116px;color:var(--blue);letter-spacing:-.02em}
+.index .lede{margin-top:26px;font-size:16.5px;line-height:1.6;color:var(--muted)}
+.index-note{margin-top:28px;font-size:26px;rotate:-3deg;display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.work-list{list-style:none;margin:0;padding:0;align-self:center;border-bottom:1px solid var(--line)}
+.work-row{position:relative;display:grid;grid-template-columns:48px 1fr 240px 48px 36px;align-items:center;gap:12px;height:96px;padding:0 18px;border-top:1px solid var(--line);isolation:isolate}
+.work-row::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);border-radius:20px;opacity:0;transform:scaleY(.6);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.work-row:hover::before{opacity:.1;transform:none}
+.w-num{font-family:var(--serif);font-style:italic;font-size:28px;color:var(--muted)}
+.w-name{display:flex;align-items:center;gap:14px}
+.w-dot{width:44px;height:44px;flex:none;border-radius:14px;background:var(--c);display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;transition:transform .35s var(--ease)}
+.work-row:hover .w-dot{transform:rotate(-8deg) scale(1.08)}
+.w-txt b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.w-txt small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.w-award{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;line-height:1.35}
+.w-award svg{width:18px;height:18px;flex:none;color:var(--c)}
+.w-year{font-size:14px;color:var(--muted);font-weight:600}
+.w-arrow{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;transition:background .3s,color .3s,transform .35s var(--ease)}
+.w-arrow svg{width:16px;height:16px}
+.work-row:hover .w-arrow{background:var(--ink);color:#fff;transform:rotate(45deg)}
+
+/* =========================================================
+   PROJECT — MOBILE APP SHOWCASE (duplicate this section)
+   ========================================================= */
+.project{--accent:#1F8A70;--accent-soft:#DCF1E8}
+.project-info{position:absolute;left:72px;top:104px;width:420px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--paper)}
+.tag.award{background:var(--accent);border-color:var(--accent);color:#fff}
+.tag svg{width:15px;height:15px}
+.project h2{margin-top:22px;font-size:92px;line-height:.9;letter-spacing:-.05em;font-weight:800}
+.project .sub{margin-top:8px;font-family:var(--serif);font-style:italic;font-size:36px;color:var(--accent);letter-spacing:-.01em}
+.project .desc{margin-top:18px;font-size:16px;line-height:1.6;color:var(--muted)}
+.meta{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;border-top:1px solid var(--line)}
+.meta div{padding:12px 0;border-bottom:1px solid var(--line)}
+.meta div:nth-child(odd){padding-right:16px}
+.meta dt,.meta .k{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.meta .v{margin-top:4px;font-size:14.5px;font-weight:600}
+.features{margin-top:20px}
+.features .chips .chip{background:var(--accent-soft);border-color:transparent;color:#11463A}
+.features .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:7px}
+
+.carousel{position:absolute;right:40px;top:76px;width:720px;height:612px}
+.carousel::before{content:"";position:absolute;left:50%;top:262px;width:470px;height:470px;border-radius:50%;background:var(--accent-soft);transform:translate(-50%,-50%)}
+.carousel::after{content:"";position:absolute;left:50%;top:262px;width:600px;height:600px;border-radius:50%;border:1.5px dashed color-mix(in srgb, var(--accent) 35%, transparent);transform:translate(-50%,-50%);animation:spin 60s linear infinite}
+.stage{position:absolute;left:0;right:0;top:0;height:524px;perspective:1400px;z-index:2;touch-action:pan-y;cursor:grab}
+.stage.grabbing{cursor:grabbing}
+.screen{position:absolute;left:50%;top:50%;width:236px;height:510px;margin:0;border-radius:42px;background:#141416;padding:7px;
+  box-shadow:0 40px 60px -30px rgba(0,0,0,.45),0 0 0 1.5px #2A2A2E inset;
+  transition:transform .7s var(--ease),opacity .7s var(--ease),filter .7s var(--ease);will-change:transform}
+.screen::after{content:"";position:absolute;top:17px;left:50%;width:66px;height:19px;margin-left:-33px;border-radius:12px;background:#141416;z-index:3}
+.screen img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:35px;background:#fff;pointer-events:none;user-select:none}
+.screen:not(.is-active){cursor:pointer}
+.screen:not(.is-active) .ph-label{opacity:0}
+.carousel-bar{position:absolute;left:30px;right:30px;bottom:0;height:72px;display:flex;justify-content:space-between;align-items:center;gap:24px;z-index:3}
+.cc{display:flex;align-items:center;gap:16px;min-width:0}
+.cc-num{white-space:nowrap;font-family:var(--serif);font-style:italic;font-size:46px;line-height:1;color:var(--accent)}
+.cc-num small{font-size:20px;color:var(--muted)}
+.cc-title{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.cc-desc{margin-top:3px;font-size:13.5px;color:var(--muted);line-height:1.4;max-width:380px}
+.cc-text{transition:opacity .3s, transform .3s}
+.cc-text.swap{opacity:0;transform:translateY(6px)}
+.ctrl{display:flex;align-items:center;gap:12px;flex:none}
+.ctrl-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);display:grid;place-items:center;transition:background .25s,color .25s,transform .25s}
+.ctrl-btn:hover{background:var(--ink);color:#fff}
+.ctrl-btn:active{transform:scale(.92)}
+.ctrl-btn svg{width:18px;height:18px}
+.dots{display:flex;gap:6px}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#CFC9BE;transition:width .4s var(--ease),background .4s}
+.dots button.on{width:26px;background:var(--accent)}
+
+/* phone placeholder skeleton (auto-shown until real screens exist) */
+.ph{position:absolute;inset:7px;border-radius:35px;background:#fff;overflow:hidden;padding:44px 14px 12px;display:flex;flex-direction:column;gap:9px}
+.ph-sb{position:absolute;top:16px;left:24px;right:22px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700}
+.ph-sb i{width:18px;height:8px;border-radius:3px;border:1.5px solid var(--ink);opacity:.8}
+.r{height:7px;border-radius:6px;background:#ECE9E3;flex:none}
+.r.h{height:11px;background:#D7D3CB}
+.r.c{align-self:center}
+.ph-col{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.ph-row{display:flex;align-items:center;gap:9px}
+.ph-row .av{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);flex:none}
+.ph-row .ic{width:26px;height:26px;border-radius:9px;background:#F1EFEA;flex:none}
+.ph-card{height:112px;border-radius:18px;background:var(--accent);padding:14px;display:flex;flex-direction:column;gap:7px;flex:none}
+.ph-card .r{background:rgba(255,255,255,.45)}.ph-card .r.h{background:rgba(255,255,255,.85)}
+.ph-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.ph-tiles div{height:66px;border-radius:14px;background:var(--accent-soft)}
+.ph-item{display:flex;align-items:center;gap:9px;padding:8px;border-radius:12px;background:#F7F5F1;flex:none}
+.ph-item i{width:26px;height:26px;border-radius:8px;background:var(--accent-soft);flex:none}
+.ph-nav{margin-top:auto;display:flex;justify-content:space-around;padding-top:10px;border-top:1px solid #F0EDE8;flex:none}
+.ph-nav i{width:16px;height:16px;border-radius:5px;background:#E2DED6}.ph-nav i:first-child{background:var(--accent)}
+.ph-art{height:220px;border-radius:24px;background:var(--accent-soft);position:relative;flex:none;overflow:hidden}
+.ph-art::before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:var(--accent);left:50%;top:50%;transform:translate(-50%,-40%);opacity:.85}
+.ph-art::after{content:"";position:absolute;width:200px;height:60px;border-radius:50%;background:#fff;left:50%;bottom:-24px;transform:translateX(-50%);opacity:.7}
+.ph-btn{height:38px;border-radius:13px;background:var(--accent);flex:none}
+.ph-btn.ghost{background:transparent;border:1.5px solid #E2DED6}
+.ph-chart{height:130px;border-radius:16px;background:#F7F5F1;display:flex;align-items:flex-end;gap:7px;padding:14px;flex:none}
+.ph-chart i{flex:1;border-radius:5px 5px 2px 2px;background:var(--accent-soft)}.ph-chart i:nth-child(5){background:var(--accent)}
+.ph-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:none}
+.ph-week i{height:40px;border-radius:10px;background:#F3F1EC}.ph-week i:nth-child(3){background:var(--accent)}
+.ph-ev{display:flex;gap:9px;padding:9px;border-radius:12px;background:#F7F5F1;border-left:4px solid var(--accent);flex:none}
+.ph-ev:nth-child(even){border-left-color:var(--accent-soft)}
+.ph-sos{width:150px;height:150px;border-radius:50%;margin:18px auto;background:var(--accent);box-shadow:0 0 0 14px var(--accent-soft),0 0 0 28px color-mix(in srgb,var(--accent-soft) 50%,transparent);flex:none}
+.ph-label{position:absolute;left:12px;right:12px;bottom:62px;padding:7px 8px;border-radius:9px;background:rgba(23,23,28,.82);color:#fff;font-size:9.5px;font-weight:600;text-align:center;line-height:1.35;z-index:2}
+.ph-label b{display:block;font-size:11px}
+
+/* =========================================================
+   EXPERIENCE — SAMSUNG (photo slideshow)
+   ========================================================= */
+.exp{--accent:#2F4BD8;--accent-soft:#E2E7FF}
+.stack-wrap{position:absolute;left:56px;top:92px;width:520px;height:590px}
+.stack-wrap::before{content:"";position:absolute;left:50%;top:268px;width:430px;height:430px;border-radius:50%;background:var(--accent-soft);transform:translate(-50%,-50%)}
+.stack{position:absolute;inset:0 0 70px;touch-action:pan-y}
+.photo{position:absolute;left:50%;top:50%;width:350px;margin:0;padding:14px 14px 0;background:#fff;border-radius:6px;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 24px 40px -22px rgba(0,0,0,.45);transition:transform .6s var(--ease),opacity .4s;cursor:pointer;user-select:none}
+.photo .pic{position:relative;width:100%;height:330px;overflow:hidden;background:#EEE;border-radius:2px}
+.photo img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.photo figcaption{height:62px;display:flex;align-items:center;justify-content:center;font-family:var(--hand);font-size:27px;font-weight:700}
+.photo::before{content:"";position:absolute;top:-13px;left:50%;width:110px;height:28px;margin-left:-55px;background:rgba(255,216,77,.75);rotate:-3deg;z-index:2}
+.photo:nth-child(even)::before{background:rgba(205,189,255,.8);rotate:4deg}
+.photo-ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:rgba(23,23,28,.55);font-size:12px;font-weight:600}
+.photo-ph svg{width:44px;height:44px;margin:0 auto 10px;display:block;color:rgba(23,23,28,.35)}
+.stack-ctrl{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;justify-content:center;align-items:center;gap:16px;z-index:3}
+.stack-count{font-family:var(--serif);font-style:italic;font-size:26px;min-width:84px;text-align:center}
+.stack-count small{font-size:16px;color:var(--muted)}
+.exp-info{position:absolute;left:640px;right:72px;top:108px}
+.exp h2{margin-top:16px;font-size:46px;line-height:1.05;letter-spacing:-.035em;font-weight:800}
+.exp h2 em{color:var(--accent);font-size:52px}
+.role{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.5px;color:var(--muted)}
+.role strong{color:var(--ink);font-weight:700}
+.role span{display:inline-flex;align-items:center;gap:6px}
+.role span+span::before{content:"";width:4px;height:4px;border-radius:50%;background:#C6C0B5;margin-right:12px}
+.does{margin-top:26px;display:grid;gap:14px}
+.do{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.do i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-style:normal;font-weight:800;font-size:14px}
+.do b{display:block;font-size:15.5px;font-weight:700}
+.do span{display:block;margin-top:2px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.contrib{margin-top:24px}
+.contrib-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ccard{padding:16px;border-radius:18px;background:var(--paper);border:1px solid var(--line);transition:transform .35s var(--ease),box-shadow .35s}
+.ccard:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:0 18px 30px -20px rgba(0,0,0,.35)}
+.ccard small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.ccard b{display:block;margin-top:6px;font-size:15px;line-height:1.3}
+.ccard span{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.nda{margin-top:14px;font-size:12px;color:var(--muted)}
+
+/* =========================================================
+   CONTACT
+   ========================================================= */
+.contact{background:var(--ink);color:var(--bg)}
+.contact .chrome{color:#8E8C93}
+.contact .chrome b{background:var(--bg);color:var(--ink)}
+.contact::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1.3px, transparent 1.3px);background-size:24px 24px}
+.contact-main{position:absolute;left:72px;top:118px;width:900px}
+.contact .eyebrow{color:#8E8C93}
+.contact h2{margin-top:20px;font-size:92px;line-height:1;letter-spacing:-.045em;font-weight:700}
+.contact h2 em{color:var(--yellow);font-size:104px;letter-spacing:-.02em}
+.contact-list{position:absolute;left:72px;right:72px;bottom:96px;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;border-top:1px solid rgba(255,255,255,.16)}
+.cl{padding:22px 20px 0 0}
+.cl small{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8E8C93}
+.cl small svg{width:14px;height:14px}
+.cl a,.cl p{display:inline-flex;align-items:center;gap:10px;margin-top:10px;font-size:19px;font-weight:600;color:var(--bg)}
+.cl a:hover{color:var(--yellow)}
+.copy{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--bg);font-size:12px;font-weight:600}
+.copy:hover{background:var(--bg);color:var(--ink)}
+.copy svg{width:13px;height:13px}
+.contact-foot{position:absolute;left:72px;right:72px;bottom:36px;display:flex;justify-content:space-between;font-size:13px;color:#8E8C93}
+.contact .sticker{border-color:var(--bg);box-shadow:3px 3px 0 var(--bg);color:var(--ink)}
+.contact .sticker.dragging{box-shadow:6px 8px 0 var(--bg)}
+.st-thanks{top:150px;right:96px;background:var(--yellow);rotate:6deg}
+.st-hi{top:250px;right:190px;background:var(--lilac);rotate:-5deg}
+.st-coffee{top:340px;right:80px;background:var(--mint);rotate:3deg}
+.c-you2{left:880px;top:470px;--c:var(--coral);animation:drift2 10s ease-in-out infinite}
+
+/* =========================================================
+   SCREEN-ONLY UI
+   ========================================================= */
+.nav-dots{position:fixed;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:50}
+.nav-dots button{position:relative;width:10px;height:10px;padding:0;border:0;border-radius:99px;background:rgba(23,23,28,.25);transition:height .35s var(--ease),background .3s}
+.nav-dots button.on{height:28px;background:var(--ink)}
+.nav-dots button span{position:absolute;right:20px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:6px;opacity:0;pointer-events:none;transition:.2s}
+.nav-dots button:hover span{opacity:1;transform:translateY(-50%)}
+.toolbar{position:fixed;left:20px;bottom:20px;display:flex;align-items:center;gap:12px;z-index:50}
+.toolbar button{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:13px;font-weight:700;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.toolbar button svg{width:15px;height:15px}
+.toolbar span{font-size:12px;color:var(--muted);background:rgba(255,255,255,.7);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:.3s var(--ease);z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .js .rv{opacity:1;transform:none}
+}
+
+/* =========================================================
+   PRINT / PDF  — one slide per page at 13.33 × 7.5 in
+   ========================================================= */
+@page{size:1280px 720px;margin:0}
+@media print{
+  :root{--s:1 !important}
+  html,body{background:none}
+  .deck{display:block;padding:0}
+  .frame{width:1280px;height:720px;break-after:page;page-break-after:always;overflow:hidden}
+  .frame:last-child{break-after:auto;page-break-after:auto}
+  .slide{transform:none;border-radius:0;box-shadow:none}
+  .no-print,.nav-dots,.toolbar,.toast{display:none !important}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .js .rv{opacity:1 !important;transform:none !important}
+}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-ur" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.5-6.3 4.5L8 13.8 2 9.2h7.6z"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M3 2l18 8.2-8 2.3L10 21z" fill="var(--c)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- =====================================================
+     01 · COVER
+     ===================================================== -->
+<section class="slide cover" id="hello" data-label="Hello" data-chrome="off">
+  <div class="cover-top">
+    <span class="logo"><b>AAR</b> Agatha Aulia Rani</span>
+    <span>UI/UX Design Portfolio — 2026</span>
+  </div>
+
+  <div class="cover-main">
+    <p class="hello rv"><span class="wave">👋</span> Hi, I'm Agatha — a UI/UX designer.</p>
+    <h1 class="rv" style="--d:.12s">
+      I design<br>
+      <span class="sel"><em>mobile experiences</em><i></i><i></i><i></i><i></i><span class="sel-tag">Frame · Mobile first</span></span><br>
+      that feel as good<br>as they look.
+    </h1>
+  </div>
+
+  <button class="badge-circle drag rv" style="--d:.3s" aria-label="UI/UX designer badge">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="circ" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+      <text><textPath href="#circ" textLength="462" lengthAdjust="spacing">UI/UX DESIGNER ✦ MOBILE APPS ✦ JAKARTA ✦</textPath></text>
+    </svg>
+    <span class="hi">hi!</span>
+  </button>
+  <span class="sticker st-award drag rv" style="--d:.38s"><svg><use href="#i-trophy"/></svg> 4× UI/UX award winner</span>
+  <span class="sticker st-samsung drag rv" style="--d:.46s">Currently @ Samsung R&amp;D</span>
+  <span class="sticker st-binus drag rv" style="--d:.54s">Information Systems @ BINUS</span>
+  <span class="drag-hint hand no-print">psst… drag the stickers!
+    <svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 26C14 26 26 18 32 6"/><path d="M24 8l8-3 1 8"/></svg>
+  </span>
+
+  <div class="cursor c-agatha" aria-hidden="true"><svg><use href="#i-cursor"/></svg><span>Agatha</span></div>
+  <div class="cursor c-you no-print" aria-hidden="true"><svg><use href="#i-cursor"/></svg><span>you 👀</span></div>
+
+  <div class="cover-bottom">
+    <span><strong>UI/UX Designer</strong> — mobile apps, web apps &amp; dashboards</span>
+    <span class="scroll-hint no-print"><span><svg width="16" height="16"><use href="#i-down"/></svg></span> Scroll to explore</span>
+  </div>
+</section>
+
+<!-- =====================================================
+     02 · ABOUT
+     ===================================================== -->
+<section class="slide about" id="about" data-label="About me">
+  <div class="photo-card rv">
+    <div class="ph-inner">
+      <!-- Replace with your photo: assets/photo.jpg (portrait works best) -->
+      <img src="assets/photo.jpg" alt="Portrait of Agatha Aulia Rani" data-fallback="photo">
+    </div>
+    <span class="photo-pin"><svg><use href="#i-pin"/></svg> Based in Jakarta, Indonesia</span>
+    <span class="thats-me hand">that's me!
+      <svg viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M40 4C30 10 18 22 14 42"/><path d="M6 34l8 9 8-8"/></svg>
+    </span>
+  </div>
+
+  <div class="about-body">
+    <p class="eyebrow rv">About me</p>
+    <h2 class="rv" style="--d:.08s">I turn messy, real-life problems into <em>simple, delightful</em> apps.</h2>
+    <p class="lede rv" style="--d:.16s">
+      I'm an Information Systems student at <strong>BINUS University</strong> who designs mostly for mobile. From elderly care to mental health and cultural travel, I love digging into how people really live, then shaping it into products that feel effortless. Right now I'm a <strong>UI/UX Designer Intern at Samsung R&amp;D Institute Indonesia</strong>.
+    </p>
+
+    <div class="stats rv" style="--d:.24s">
+      <div class="stat"><b>4<em>×</em></b><span>UI/UX competition awards, national &amp; international</span></div>
+      <div class="stat"><b>1<em>st</em></b><span>place at Arkavidia 10.0 National UI/UX Competition</span></div>
+      <div class="stat"><b>3.7</b><span>GPA, BINUS Appreciation Day Honoree 2025 &amp; 2026</span></div>
+    </div>
+
+    <div class="about-cols rv" style="--d:.32s">
+      <div>
+        <p class="col-h">Experience</p>
+        <div class="item"><b>Samsung R&amp;D Institute Indonesia</b><span>UI/UX Designer Intern · 2026 – Now</span></div>
+        <div class="item"><b>Distinctiv Studio</b><span>Freelance UI/UX Designer · 2026</span></div>
+      </div>
+      <div>
+        <p class="col-h">Education</p>
+        <div class="item"><b>BINUS University</b><span>B.Sc Information Systems · 2022 – Now</span></div>
+        <p class="langs">Speaks Bahasa Indonesia, English &amp; a little 中文</p>
+      </div>
+      <div>
+        <p class="col-h">Toolkit</p>
+        <div class="chips">
+          <span class="chip">Figma</span><span class="chip">Sketch</span><span class="chip">Rive</span><span class="chip">HTML &amp; CSS</span><span class="chip">Miro</span><span class="chip">JIRA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     03 · SELECTED WORK (index)
+     ===================================================== -->
+<section class="slide index" id="work" data-label="Selected work">
+  <div>
+    <p class="eyebrow rv">Contents</p>
+    <h2 class="rv" style="--d:.08s">Selected <em>work</em></h2>
+    <p class="lede rv" style="--d:.16s">Award-winning mobile apps, plus real-world product work from my internship at Samsung R&amp;D. Click any project to jump in.</p>
+    <p class="index-note hand rv" style="--d:.24s">4 awards, 2 of them international ✦</p>
+  </div>
+
+  <ol class="work-list rv" style="--d:.2s">
+    <li><a class="work-row" href="#sedaya" style="--c:#1F8A70">
+      <span class="w-num">01</span>
+      <span class="w-name"><span class="w-dot">S</span><span class="w-txt"><b>SEDAYA</b><small>Elderly care app for families</small></span></span>
+      <span class="w-award"><svg><use href="#i-trophy"/></svg>1st Winner · Arkavidia 10.0<br>National UI/UX Competition</span>
+      <span class="w-year">2026</span>
+      <span class="w-arrow"><svg><use href="#i-arrow"/></svg></span>
+    </a></li>
+    <li><a class="work-row" href="#samsung" style="--c:#2F4BD8">
+      <span class="w-num">02</span>
+      <span class="w-name"><span class="w-dot">SR</span><span class="w-txt"><b>Samsung R&amp;D</b><small>Internship · web apps &amp; dashboards</small></span></span>
+      <span class="w-award"><svg><use href="#i-star"/></svg>UI/UX Designer Intern<br>Samsung R&amp;D Institute Indonesia</span>
+      <span class="w-year">2026</span>
+      <span class="w-arrow"><svg><use href="#i-arrow"/></svg></span>
+    </a></li>
+    <li><a class="work-row" href="#jelajah" style="--c:#E8743B">
+      <span class="w-num">03</span>
+      <span class="w-name"><span class="w-dot">J</span><span class="w-txt"><b>JELAJAH</b><small>AI cultural travel companion</small></span></span>
+      <span class="w-award"><svg><use href="#i-trophy"/></svg>2nd Winner · VWO UI<br>International UI/UX Competition</span>
+      <span class="w-year">2025</span>
+      <span class="w-arrow"><svg><use href="#i-arrow"/></svg></span>
+    </a></li>
+    <li><a class="work-row" href="#repaira" style="--c:#6C4CE0">
+      <span class="w-num">04</span>
+      <span class="w-name"><span class="w-dot">R</span><span class="w-txt"><b>Repaira</b><small>AI electronics repair platform</small></span></span>
+      <span class="w-award"><svg><use href="#i-trophy"/></svg>2nd Winner · ITechno<br>International UI/UX Competition</span>
+      <span class="w-year">2025</span>
+      <span class="w-arrow"><svg><use href="#i-arrow"/></svg></span>
+    </a></li>
+    <li><a class="work-row" href="#sejiwa" style="--c:#E05A8A">
+      <span class="w-num">05</span>
+      <span class="w-name"><span class="w-dot">SJ</span><span class="w-txt"><b>SEJIWA</b><small>Community mental health app</small></span></span>
+      <span class="w-award"><svg><use href="#i-trophy"/></svg>2nd Winner · I/O Festival<br>National UI/UX Competition</span>
+      <span class="w-year">2025</span>
+      <span class="w-arrow"><svg><use href="#i-arrow"/></svg></span>
+    </a></li>
+  </ol>
+</section>
+
+<!-- =====================================================
+     PROJECT 01 · SEDAYA (mobile app showcase)
+     ▸ To add another project: copy this whole <section>,
+       change id, --accent / --accent-soft, the text, and
+       the <img> paths. The carousel builds itself.
+     ===================================================== -->
+<section class="slide project" id="sedaya" data-label="Project 01" style="--accent:#1F8A70;--accent-soft:#DCF1E8">
+  <div class="project-info">
+    <div class="tags rv">
+      <span class="tag">01 · Mobile app</span>
+      <span class="tag award"><svg><use href="#i-trophy"/></svg> 1st Winner · Arkavidia 10.0</span>
+    </div>
+    <h2 class="rv" style="--d:.08s">SEDAYA</h2>
+    <p class="sub rv" style="--d:.12s">Care for aging families.</p>
+    <p class="desc rv" style="--d:.18s">An integrated elderly-care app that helps families and caregivers monitor and coordinate care through one transparent, structured, real-time platform, so everyone has peace of mind.</p>
+
+    <div class="meta rv" style="--d:.24s">
+      <div><p class="k">Role</p><p class="v">UI/UX Designer &amp; Researcher</p></div>
+      <div><p class="k">Timeline</p><p class="v">Jan – Mar 2026</p></div>
+      <div><p class="k">Context</p><p class="v">National UI/UX Competition</p></div>
+      <div><p class="k">Tools</p><p class="v">Figma</p></div>
+    </div>
+
+    <div class="features rv" style="--d:.3s">
+      <p class="col-h">Key features</p>
+      <div class="chips">
+        <span class="chip">Health monitoring</span>
+        <span class="chip">Shared care schedules</span>
+        <span class="chip">Emergency assistance</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="carousel rv" style="--d:.15s" data-carousel>
+    <div class="stage">
+      <!-- One <figure> per app screen. Drop exported screens (e.g. 390×844 px) at these paths. -->
+      <figure class="screen" data-title="Onboarding" data-desc="A warm, simple start that sets up the family care circle in minutes.">
+        <img src="assets/sedaya/01.png" alt="SEDAYA onboarding screen">
+      </figure>
+      <figure class="screen" data-title="Home dashboard" data-desc="One glance at the day: vitals, medication and who's on duty.">
+        <img src="assets/sedaya/02.png" alt="SEDAYA home dashboard">
+      </figure>
+      <figure class="screen" data-title="Health monitoring" data-desc="Real-time vitals and trends, shared transparently with the family.">
+        <img src="assets/sedaya/03.png" alt="SEDAYA health monitoring screen">
+      </figure>
+      <figure class="screen" data-title="Shared care schedule" data-desc="Split tasks and appointments so no one carries caregiving alone.">
+        <img src="assets/sedaya/04.png" alt="SEDAYA shared schedule screen">
+      </figure>
+      <figure class="screen" data-title="Emergency assistance" data-desc="One tap alerts family and caregivers with location and medical info.">
+        <img src="assets/sedaya/05.png" alt="SEDAYA emergency assistance screen">
+      </figure>
+    </div>
+    <!-- caption + controls are generated by the script -->
+  </div>
+</section>
+
+<!-- =====================================================
+     EXPERIENCE · SAMSUNG R&D (team photo slideshow)
+     ===================================================== -->
+<section class="slide exp" id="samsung" data-label="Work experience">
+  <div class="stack-wrap rv">
+    <div class="stack" data-stack>
+      <!-- Team photos: drop them at these paths (landscape or square both work) -->
+      <figure class="photo"><div class="pic"><img src="assets/samsung/team-01.jpg" alt="Samsung R&D team photo"></div><figcaption>the UX squad ✦</figcaption></figure>
+      <figure class="photo"><div class="pic"><img src="assets/samsung/team-02.jpg" alt="Design sprint"></div><figcaption>design sprint day</figcaption></figure>
+      <figure class="photo"><div class="pic"><img src="assets/samsung/team-03.jpg" alt="Design review session"></div><figcaption>design reviews</figcaption></figure>
+      <figure class="photo"><div class="pic"><img src="assets/samsung/team-04.jpg" alt="Team lunch"></div><figcaption>team lunch!</figcaption></figure>
+      <figure class="photo"><div class="pic"><img src="assets/samsung/team-05.jpg" alt="First week at the office"></div><figcaption>first week at the office</figcaption></figure>
+    </div>
+    <div class="stack-ctrl">
+      <button class="ctrl-btn" data-prev aria-label="Previous photo"><svg><use href="#i-arrow-l"/></svg></button>
+      <span class="stack-count"></span>
+      <button class="ctrl-btn" data-next aria-label="Next photo"><svg><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+
+  <div class="exp-info">
+    <p class="eyebrow rv">Work experience</p>
+    <h2 class="rv" style="--d:.08s">Samsung R&amp;D <em>Institute</em> Indonesia</h2>
+    <p class="role rv" style="--d:.14s"><span><strong>UI/UX Designer Intern</strong></span><span>Mar 2026 – Present</span><span>Jakarta</span></p>
+
+    <div class="does rv" style="--d:.2s">
+      <div class="do"><i>01</i><div><b>Internal web apps &amp; data dashboards</b><span>Turning business requirements into clear, user-centered interfaces.</span></div></div>
+      <div class="do"><i>02</i><div><b>Rapid design sprints with PMs &amp; stakeholders</b><span>UX exploration, usability testing and iterative design reviews.</span></div></div>
+      <div class="do"><i>03</i><div><b>Wireframes, prototypes &amp; user flows in Sketch</b><span>Supporting website revamps and internal design system implementation.</span></div></div>
+    </div>
+
+    <div class="contrib rv" style="--d:.28s">
+      <p class="col-h">Projects I contributed to</p>
+      <div class="contrib-grid">
+        <div class="ccard"><small>One UI 9 · Foldable</small><b>Samsung Gift Indonesia, Fold experience</b><span>Layouts and hi-fi UI adapted to foldable screens, consistent with Samsung's design system.</span></div>
+        <div class="ccard"><small>Campaign · HTML &amp; CSS</small><b>Invitation-only Fold Campaign</b><span>Coded wireframes from PM requirements, refined through stakeholder feedback.</span></div>
+      </div>
+      <p class="nda">* Product visuals are confidential, so here's the team behind the work instead.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     CONTACT
+     ===================================================== -->
+<section class="slide contact" id="contact" data-label="Contact">
+  <div class="contact-main">
+    <p class="eyebrow rv">What's next?</p>
+    <h2 class="rv" style="--d:.08s">Let's make<br>something <em>delightful</em><br>together.</h2>
+  </div>
+
+  <span class="sticker st-thanks drag rv" style="--d:.3s">Thanks for scrolling!</span>
+  <span class="sticker st-hi drag rv" style="--d:.38s">Say hi 👋</span>
+  <span class="sticker st-coffee drag rv" style="--d:.46s">Coffee chats welcome ☕</span>
+  <div class="cursor c-you2 no-print" aria-hidden="true"><svg><use href="#i-cursor"/></svg><span>you, probably</span></div>
+
+  <div class="contact-list rv" style="--d:.2s">
+    <div class="cl"><small><svg><use href="#i-mail"/></svg>Email</small>
+      <a href="mailto:agathaauliarani@gmail.com">agathaauliarani@gmail.com</a>
+      <button class="copy no-print" data-copy="agathaauliarani@gmail.com"><svg><use href="#i-copy"/></svg>Copy</button>
+    </div>
+    <div class="cl"><small><svg><use href="#i-phone"/></svg>Phone</small><a href="tel:+6289514751538">+62 895 1475 1538</a></div>
+    <!-- TODO: put your LinkedIn profile URL in href -->
+    <div class="cl"><small><svg><use href="#i-in"/></svg>LinkedIn</small><a href="https://www.linkedin.com/" target="_blank" rel="noopener">Agatha Aulia Rani <svg width="16" height="16"><use href="#i-arrow-ur"/></svg></a></div>
+    <div class="cl"><small><svg><use href="#i-pin"/></svg>Based in</small><p>Jakarta, Indonesia</p></div>
+  </div>
+
+  <div class="contact-foot">
+    <span>Designed by Agatha Aulia Rani · 2026</span>
+    <span>UI/UX Design Portfolio</span>
+  </div>
+</section>
+
+</main>
+
+<!-- Screen-only UI -->
+<nav class="nav-dots" id="navDots" aria-label="Slides"></nav>
+<div class="toolbar">
+  <button id="printBtn" title="Tip: in the print dialog choose 'Save as PDF', Margins: None, and tick 'Background graphics'"><svg><use href="#i-pdf"/></svg>Export PDF</button>
+  <span>↑ ↓ slides · ← → screens</span>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  root.classList.add('js');
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pad = n => String(n).padStart(2,'0');
+
+  /* ---------- wrap slides in frames + inject header chrome ---------- */
+  const frames = slides.map((s, i) => {
+    const f = document.createElement('div');
+    f.className = 'frame';
+    s.before(f); f.appendChild(s);
+    if (s.dataset.chrome !== 'off') {
+      s.insertAdjacentHTML('afterbegin',
+        `<div class="chrome"><span><b>AAR</b>Agatha Aulia Rani — UI/UX Portfolio</span>` +
+        `<span class="ch-label">${s.dataset.label || ''}</span><span>${pad(i+1)} / ${pad(slides.length)}</span></div>`);
+    }
+    return f;
+  });
+
+  /* ---------- fit slides to the viewport ---------- */
+  function fit(){
+    const px = innerWidth < 700 ? 12 : 72, py = innerWidth < 700 ? 12 : 40;
+    const s = Math.min((innerWidth - px*2)/1280, (innerHeight - py*2)/720);
+    root.style.setProperty('--s', Math.max(.2, s).toFixed(4));
+  }
+  fit(); addEventListener('resize', fit);
+
+  /* ---------- nav dots + current slide tracking ---------- */
+  const nav = document.getElementById('navDots');
+  const dots = slides.map((s, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<span>${s.dataset.label}</span>`;
+    b.setAttribute('aria-label', s.dataset.label);
+    b.onclick = () => go(i);
+    nav.appendChild(b); return b;
+  });
+  let current = 0;
+  function go(i){ i = Math.max(0, Math.min(frames.length-1, i)); frames[i].scrollIntoView({behavior:'smooth', block:'center'}); }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        current = frames.indexOf(e.target);
+        dots.forEach((d, k) => d.classList.toggle('on', k === current));
+      }
+    });
+  }, {threshold: .55});
+  frames.forEach(f => io.observe(f));
+  const isCurrent = el => frames[current] && frames[current].contains(el);
+
+  /* in-page links (#sedaya etc.) */
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) { e.preventDefault(); toast('This project is coming soon ✦'); return; }
+    e.preventDefault(); go(slides.indexOf(t));
+  }));
+
+  /* ---------- image fallback helper ---------- */
+  function whenMissing(img, cb){
+    if (!img || !img.getAttribute('src')) return cb();
+    if (img.complete) { if (!img.naturalWidth) cb(); }
+    else img.addEventListener('error', cb, {once:true});
+  }
+
+  /* about photo fallback */
+  document.querySelectorAll('img[data-fallback="photo"]').forEach(img => whenMissing(img, () => {
+    img.replaceWith(Object.assign(document.createElement('div'), {className:'photo-fallback',
+      innerHTML:`<div><b>Agatha</b><small>add assets/photo.jpg</small></div>`}));
+  }));
+
+  /* ---------- phone placeholder skeletons ---------- */
+  const R = (w, c='') => `<div class="r ${c}" style="width:${w}%"></div>`;
+  const head = `<div class="ph-row"><i class="av"></i><div class="ph-col">${R(60,'h')}${R(38)}</div><i class="ic"></i></div>`;
+  const item = w => `<div class="ph-item"><i></i><div class="ph-col">${R(w,'h')}${R(w-20)}</div></div>`;
+  const navb = `<div class="ph-nav"><i></i><i></i><i></i><i></i></div>`;
+  const SK = [
+    `<div class="ph-art"></div>${R(78,'h c')}${R(56,'h c')}${R(88,'c')}${R(64,'c')}<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><div class="ph-btn"></div><div class="ph-btn ghost"></div></div>`,
+    `${head}<div class="ph-card">${R(45,'h')}${R(70)}${R(55)}</div><div class="ph-tiles"><div></div><div></div></div>${item(70)}${item(60)}${navb}`,
+    `${head}${R(50,'h')}<div class="ph-chart">${[40,65,50,80,95,60,72].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>${item(68)}${item(58)}${item(64)}${navb}`,
+    `${head}<div class="ph-week">${'<i></i>'.repeat(7)}</div>${[0,1,2,3].map(()=>`<div class="ph-ev"><div class="ph-col">${R(70,'h')}${R(45)}</div></div>`).join('')}${navb}`,
+    `${R(62,'h c')}${R(44,'c')}<div class="ph-sos"></div>${item(66)}${item(56)}${navb}`
+  ];
+  function skeleton(fig, i){
+    const img = fig.querySelector('img');
+    const path = img ? img.getAttribute('src') : '';
+    if (img) img.remove();
+    fig.insertAdjacentHTML('beforeend',
+      `<div class="ph"><div class="ph-sb"><span>9:41</span><i></i></div>${SK[i % SK.length]}` +
+      `<div class="ph-label"><b>${fig.dataset.title || 'Screen'}</b>${path ? 'add ' + path : ''}</div></div>`);
+  }
+
+  /* ---------- coverflow carousel (mobile app screens) ---------- */
+  document.querySelectorAll('[data-carousel]').forEach(car => {
+    const stage = car.querySelector('.stage');
+    const items = [...stage.querySelectorAll('.screen')];
+    const n = items.length;
+    items.forEach((fig, i) => whenMissing(fig.querySelector('img'), () => skeleton(fig, i)));
+
+    car.insertAdjacentHTML('beforeend', `
+      <div class="carousel-bar">
+        <div class="cc"><span class="cc-num"></span><div class="cc-text"><p class="cc-title"></p><p class="cc-desc"></p></div></div>
+        <div class="ctrl no-print">
+          <button class="ctrl-btn" data-prev aria-label="Previous screen"><svg><use href="#i-arrow-l"/></svg></button>
+          <div class="dots"></div>
+          <button class="ctrl-btn" data-next aria-label="Next screen"><svg><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>`);
+    const num = car.querySelector('.cc-num'), text = car.querySelector('.cc-text');
+    const title = car.querySelector('.cc-title'), desc = car.querySelector('.cc-desc');
+    const dotWrap = car.querySelector('.dots');
+    const cdots = items.map((_, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Screen ' + (i+1)); b.onclick = () => set(i); dotWrap.appendChild(b); return b; });
+
+    let active = n > 2 ? 1 : 0, first = true;
+    function set(i){
+      active = (i + n) % n;
+      items.forEach((el, k) => {
+        let d = ((k - active) % n + n) % n; if (d > n/2) d -= n;
+        const a = Math.abs(d), sign = Math.sign(d);
+        const x = a === 0 ? 0 : sign * (a === 1 ? 165 : 270);
+        el.style.transform = `translate(-50%,-50%) translateX(${x}px) scale(${1 - Math.min(a,2)*.15}) rotateY(${-sign*Math.min(a,2)*9}deg)`;
+        el.style.opacity = a > 2 ? 0 : (a === 2 ? .5 : 1);
+        el.style.zIndex = 10 - a;
+        el.style.filter = a ? 'saturate(.85)' : 'none';
+        el.style.pointerEvents = a > 2 ? 'none' : 'auto';
+        el.classList.toggle('is-active', a === 0);
+      });
+      cdots.forEach((d, k) => d.classList.toggle('on', k === active));
+      const it = items[active];
+      const write = () => { num.innerHTML = `${pad(active+1)}<small> / ${pad(n)}</small>`; title.textContent = it.dataset.title || ''; desc.textContent = it.dataset.desc || ''; };
+      if (first) { write(); first = false; }
+      else { text.classList.add('swap'); setTimeout(() => { write(); text.classList.remove('swap'); }, 200); num.innerHTML = `${pad(active+1)}<small> / ${pad(n)}</small>`; }
+    }
+    car.querySelector('[data-prev]').onclick = () => { set(active-1); hold(); };
+    car.querySelector('[data-next]').onclick = () => { set(active+1); hold(); };
+    items.forEach((el, k) => el.addEventListener('click', () => { if (!moved && k !== active) { set(k); hold(); } }));
+
+    /* swipe / drag */
+    let sx = null, moved = false;
+    stage.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; stage.classList.add('grabbing'); });
+    addEventListener('pointerup', e => {
+      if (sx === null) return;
+      const dx = e.clientX - sx; sx = null; stage.classList.remove('grabbing');
+      if (Math.abs(dx) > 40) { moved = true; set(active + (dx < 0 ? 1 : -1)); hold(); setTimeout(() => moved = false, 50); }
+    });
+
+    /* autoplay while visible, paused on hover */
+    let hover = false, pausedUntil = 0;
+    function hold(){ pausedUntil = Date.now() + 6000; }
+    car.addEventListener('mouseenter', () => hover = true);
+    car.addEventListener('mouseleave', () => hover = false);
+    setInterval(() => { if (!hover && Date.now() > pausedUntil && isCurrent(car) && !document.hidden) set(active+1); }, 3400);
+
+    car._prev = () => { set(active-1); hold(); };
+    car._next = () => { set(active+1); hold(); };
+    set(active);
+  });
+
+  /* ---------- polaroid photo stack ---------- */
+  document.querySelectorAll('[data-stack]').forEach(stack => {
+    const wrap = stack.parentElement;
+    const cards = [...stack.querySelectorAll('.photo')];
+    const n = cards.length, rots = [-4, 3.5, -1.5, 5, -6, 2.5, -3];
+    const tints = ['#DDE3FF', '#FFE9B8', '#E6DCFF', '#CFF0E0', '#FFD9CC'];
+    let order = cards.map((_, i) => i), busy = false;
+    const count = wrap.querySelector('.stack-count');
+
+    cards.forEach((c, i) => whenMissing(c.querySelector('img'), () => {
+      const img = c.querySelector('img'); const path = img ? img.getAttribute('src') : '';
+      if (img) img.remove();
+      const pic = c.querySelector('.pic'); pic.style.background = tints[i % tints.length];
+      pic.insertAdjacentHTML('beforeend', `<div class="photo-ph"><div><svg><use href="#i-camera"/></svg>Team photo ${pad(i+1)}<br><span style="opacity:.7">${path}</span></div></div>`);
+    }));
+
+    function layout(){
+      order.forEach((ci, k) => {
+        const c = cards[ci];
+        c.style.zIndex = n - k;
+        c.style.transform = `translate(-50%,-50%) translate(${k*5}px,${k*5}px) rotate(${rots[ci % rots.length]}deg) scale(${1 - k*.02})`;
+        c.style.opacity = k > 3 ? 0 : 1;
+      });
+      count.innerHTML = `${pad(order[0]+1)}<small> / ${pad(n)}</small>`;
+    }
+    function next(){
+      if (busy) return; busy = true;
+      const top = cards[order[0]];
+      top.style.transform = `translate(-50%,-50%) translate(330px,-30px) rotate(16deg)`;
+      setTimeout(() => { order.push(order.shift()); layout(); busy = false; }, 380);
+    }
+    function prev(){
+      if (busy) return; busy = true;
+      const ci = order.pop(); const c = cards[ci];
+      c.style.transition = 'none'; c.style.zIndex = n + 1;
+      c.style.transform = `translate(-50%,-50%) translate(-330px,-30px) rotate(-16deg)`;
+      order.unshift(ci);
+      requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = ''; layout(); busy = false; }));
+    }
+    let pausedUntil = 0; const hold = () => pausedUntil = Date.now() + 6000;
+    wrap.querySelector('[data-next]').onclick = () => { next(); hold(); };
+    wrap.querySelector('[data-prev]').onclick = () => { prev(); hold(); };
+    stack.addEventListener('click', () => { next(); hold(); });
+    let hover = false;
+    wrap.addEventListener('mouseenter', () => hover = true);
+    wrap.addEventListener('mouseleave', () => hover = false);
+    setInterval(() => { if (!hover && Date.now() > pausedUntil && isCurrent(stack) && !document.hidden) next(); }, 3000);
+    stack._prev = () => { prev(); hold(); }; stack._next = () => { next(); hold(); };
+    layout();
+  });
+
+  /* ---------- draggable stickers ---------- */
+  document.querySelectorAll('.drag').forEach(el => {
+    let sx, sy, tx = 0, ty = 0, bx, by;
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      sx = e.clientX; sy = e.clientY; bx = tx; by = ty; el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', e => {
+      if (!el.classList.contains('dragging')) return;
+      const s = parseFloat(getComputedStyle(root).getPropertyValue('--s')) || 1;
+      tx = bx + (e.clientX - sx)/s; ty = by + (e.clientY - sy)/s;
+      el.style.translate = `${tx}px ${ty}px`;
+    });
+    const end = () => el.classList.remove('dragging');
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  });
+
+  /* ---------- keyboard ---------- */
+  addEventListener('keydown', e => {
+    if (['ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); go(current+1); }
+    else if (['ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); go(current-1); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const w = frames[current].querySelector('[data-carousel],[data-stack]');
+      if (w) w[e.key === 'ArrowRight' ? '_next' : '_prev']();
+    }
+  });
+
+  /* ---------- copy + toast + print ---------- */
+  const t = document.getElementById('toast'); let tt;
+  function toast(msg){ t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); }
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+    navigator.clipboard?.writeText(b.dataset.copy).then(() => toast('Email copied ✦'), () => toast(b.dataset.copy));
+  });
+  document.getElementById('printBtn').onclick = () => window.print();
+  addEventListener('beforeprint', () => frames.forEach(f => f.classList.add('in')));
+})();
+</script>
+</body>
+</html>
